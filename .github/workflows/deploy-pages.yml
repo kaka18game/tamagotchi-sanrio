@@ -1,0 +1,29 @@
+name: Deploy Pages
+on:
+  push:
+    paths: ["tamagotchi-pages.zip"]
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Publish static site to gh-pages
+        run: |
+          unzip -o tamagotchi-pages.zip -d /tmp/site
+          git config user.name "kaka18game"
+          git config user.email "kaka18game@users.noreply.github.com"
+          git checkout --orphan gh-pages
+          git rm -rf . >/dev/null 2>&1 || true
+          cp -a /tmp/site/. .
+          git add -A
+          git commit -m "Deploy GitHub Pages site"
+          git push -f origin gh-pages
+          git checkout main
+          rm tamagotchi-pages.zip .github/workflows/deploy-pages.yml
+          git add -A
+          git commit -m "Clean up deploy package"
+          git push origin main
