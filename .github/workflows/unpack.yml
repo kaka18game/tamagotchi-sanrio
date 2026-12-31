@@ -1,0 +1,24 @@
+name: Unpack source
+on:
+  push:
+    paths: ["tamagotchi-sanrio-source.zip"]
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack and commit
+        run: |
+          unzip -o tamagotchi-sanrio-source.zip
+          shopt -s dotglob
+          mv tamagotchi-sanrio/* .
+          rmdir tamagotchi-sanrio
+          rm tamagotchi-sanrio-source.zip
+          rm .github/workflows/unpack.yml
+          git config user.name "kaka18game"
+          git config user.email "kaka18game@users.noreply.github.com"
+          git add -A
+          git commit -m "Initial commit: Tamagotchi Sanrio pet game"
+          git push
