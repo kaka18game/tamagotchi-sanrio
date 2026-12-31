@@ -1,0 +1,15 @@
+node_modules/
+dist/
+client/dist/
+server/dist/
+.space-build/
+app.db
+app.db-shm
+app.db-wal
+*.db
+*.sqlite
+.env
+.env.*
+!.env.example
+.DS_Store
+.tsbuildinfo*

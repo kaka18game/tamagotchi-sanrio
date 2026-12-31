@@ -1,0 +1,8 @@
+{
+  "description": "一个手机竖屏的拓麻歌子式电子宠物空间，用户在蛋形机器里孵化、喂养、装扮宠物，经历男女进化线、商店、互动场景、图鉴和小游戏。",
+  "entry": "client/dist/index.html",
+  "name": "拓麻歌子",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "tuo-ma-ge-zi-dian-zi-chong-wu"
+}

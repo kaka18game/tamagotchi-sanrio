@@ -1,0 +1,159 @@
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px; --text-xs--line-height: 16px;
+  --text-sm: 14px; --text-sm--line-height: 20px;
+  --text-base: 16px; --text-base--line-height: 24px;
+  --text-lg: 18px; --text-lg--line-height: 28px;
+  --text-xl: 20px; --text-xl--line-height: 28px;
+  --text-2xl: 24px; --text-2xl--line-height: 32px;
+  --text-3xl: 30px; --text-3xl--line-height: 36px;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #e4f6ec;
+  --surface: #ffffff;
+  --text: #43303e;
+  --dim: #8a7f95;
+  --border: #f9d3e2;
+  --accent: #f2528b;
+  --on-accent: #ffffff;
+  --radius: 16px;
+  --space-surface: var(--surface);
+  --space-surface-alt: #fff6fa;
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+  body { font-family: ui-rounded, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+}
+
+@keyframes pet-jump { 0%{transform:translateY(0)} 35%{transform:translateY(-26px)} 60%{transform:translateY(0)} 80%{transform:translateY(-10px)} 100%{transform:translateY(0)} }
+@keyframes floaty { 0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(4px) rotate(3deg)} }
+@keyframes sparkle-pop { 0%{transform:scale(.4) rotate(0deg);opacity:0} 40%{opacity:1} 100%{transform:scale(1.5) rotate(50deg) translateY(-30px);opacity:0} }
+@keyframes evo-ring { 0%{transform:scale(.5);opacity:.9} 100%{transform:scale(1.9);opacity:0} }
+@keyframes bubble-rise { 0%{transform:translateY(10px);opacity:0} 30%{opacity:.9} 100%{transform:translateY(-70px);opacity:0} }
+@keyframes star-fall { from{transform:translateY(-10px)} to{transform:translateY(190px)} }
+@keyframes parade-walk { 0%{transform:translateX(-8px)} 50%{transform:translateX(8px)} 100%{transform:translateX(-8px)} }
+@keyframes wiggle { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} }
+.anim-jump{animation:pet-jump .7s ease}
+.anim-floaty{animation:floaty 3s ease-in-out infinite}
+.anim-wiggle{animation:wiggle .5s ease-in-out infinite}
+@keyframes game-hop { 0%{transform:translateY(0) scale(1)} 35%{transform:translateY(-24px) scale(1.04)} 65%{transform:translateY(0) scale(.97,1.03)} 82%{transform:translateY(-9px)} 100%{transform:translateY(0)} }
+@keyframes game-sad { 0%,100%{transform:translateY(0) rotate(0deg)} 25%{transform:translateY(3px) rotate(-4deg)} 55%{transform:translateY(3px) rotate(4deg)} 80%{transform:translateY(1px) rotate(-2deg)} }
+@keyframes reach-left { 0%{transform:translate(0,0) rotate(0deg)} 40%{transform:translate(-16px,-30px) rotate(-9deg)} 70%{transform:translate(-8px,-6px) rotate(-4deg)} 100%{transform:translate(0,0) rotate(0deg)} }
+@keyframes reach-right { 0%{transform:translate(0,0) rotate(0deg)} 40%{transform:translate(16px,-30px) rotate(9deg)} 70%{transform:translate(8px,-6px) rotate(4deg)} 100%{transform:translate(0,0) rotate(0deg)} }
+@keyframes splash-pop { 0%{transform:scale(.4);opacity:1} 100%{transform:scale(1.7) translateY(-16px);opacity:0} }
+@keyframes race-bob { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-9px) rotate(3deg)} }
+@keyframes arrow-pop { 0%{transform:scale(.55);opacity:.4} 60%{transform:scale(1.14);opacity:1} 100%{transform:scale(1)} }
+@keyframes combo-pop { 0%{transform:scale(.7)} 55%{transform:scale(1.18)} 100%{transform:scale(1)} }
+.anim-game-hop{animation:game-hop .62s ease}
+.anim-game-sad{animation:game-sad .62s ease}
+.anim-reach-left{animation:reach-left .58s ease}
+.anim-reach-right{animation:reach-right .58s ease}
+.anim-race-bob{animation:race-bob .42s ease-in-out infinite}
+.anim-arrow-pop{animation:arrow-pop .3s ease}
+.anim-combo-pop{animation:combo-pop .35s ease}
+@keyframes spin-once { 0%{transform:rotate(0deg) translateY(0)} 45%{transform:rotate(190deg) translateY(-18px)} 100%{transform:rotate(360deg) translateY(0)} }
+@keyframes wave-arm { 0%,100%{transform:rotate(0deg)} 20%{transform:rotate(-7deg) translateY(-4px)} 45%{transform:rotate(7deg)} 70%{transform:rotate(-7deg) translateY(-4px)} }
+@keyframes laugh-bounce { 0%,100%{transform:translateY(0) scale(1)} 30%{transform:translateY(-14px) scale(1.05)} 55%{transform:translateY(0) scale(.96,1.04)} 78%{transform:translateY(-8px) scale(1.03)} }
+@keyframes clap-pulse { 0%,100%{transform:scale(1)} 25%{transform:scale(1.07) rotate(-2deg)} 50%{transform:scale(.96)} 75%{transform:scale(1.07) rotate(2deg)} }
+@keyframes wink-pop { 0%,100%{transform:scale(1)} 35%{transform:scale(1.06,.9) rotate(-3deg)} 65%{transform:scale(1.03,.96) rotate(2deg)} }
+@keyframes head-tilt { 0%,100%{transform:rotate(0deg)} 30%{transform:rotate(-9deg) translateY(2px)} 65%{transform:rotate(6deg)} }
+.anim-spin-once{animation:spin-once .95s ease}
+.anim-wave-arm{animation:wave-arm .95s ease}
+.anim-laugh-bounce{animation:laugh-bounce .95s ease}
+.anim-clap-pulse{animation:clap-pulse .95s ease}
+.anim-wink-pop{animation:wink-pop .95s ease}
+.anim-head-tilt{animation:head-tilt .7s ease}
+@keyframes float-up { 0%{transform:translateY(6px) scale(.7);opacity:0} 25%{opacity:1} 100%{transform:translateY(-64px) scale(1.15);opacity:0} }
+@keyframes eat-bites { 0%{transform:scale(1) rotate(-4deg);opacity:1} 30%{transform:scale(.78) rotate(3deg)} 55%{transform:scale(.55) rotate(-3deg);opacity:1} 80%{transform:scale(.32) rotate(2deg);opacity:.9} 100%{transform:scale(.08);opacity:0} }
+@keyframes sweep-broom { 0%,100%{transform:translateX(-46px) rotate(-16deg)} 50%{transform:translateX(46px) rotate(16deg)} }
+@keyframes dodge-aside { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-26px) translateY(-8px)} 55%{transform:translateX(20px) translateY(-4px)} 80%{transform:translateX(-8px)} }
+@keyframes stretch-wake { 0%{transform:scaleY(.92)} 40%{transform:scaleY(1.1) rotate(-3deg)} 70%{transform:scaleY(1.04) rotate(3deg)} 100%{transform:scaleY(1)} }
+@keyframes shake-water { 0%,100%{transform:rotate(0deg)} 15%{transform:rotate(-7deg) translateX(-3px)} 35%{transform:rotate(7deg) translateX(3px)} 55%{transform:rotate(-6deg)} 75%{transform:rotate(5deg)} }
+@keyframes pill-in { 0%{transform:translate(44px,-30px) scale(1);opacity:1} 55%{transform:translate(6px,-6px) scale(.9);opacity:1} 100%{transform:translate(0,2px) scale(.15);opacity:0} }
+@keyframes flash-photo { 0%{opacity:0} 18%{opacity:.92} 100%{opacity:0} }
+@keyframes confetti-fall { 0%{transform:translateY(-14px) rotate(0deg);opacity:1} 100%{transform:translateY(120px) rotate(320deg);opacity:0} }
+@keyframes zzz-float { 0%{transform:translateY(8px) scale(.7);opacity:0} 30%{opacity:1} 100%{transform:translateY(-52px) translateX(18px) scale(1.25);opacity:0} }
+@keyframes float-text { 0%{transform:translateY(8px);opacity:0} 22%{opacity:1} 78%{opacity:1} 100%{transform:translateY(-26px);opacity:0} }
+@keyframes hatch-crack { 0%,100%{transform:rotate(-5deg) scale(1)} 25%{transform:rotate(6deg) scale(1.04)} 50%{transform:rotate(-7deg) scale(1.07)} 75%{transform:rotate(5deg) scale(1.12)} }
+@keyframes toy-bounce { 0%,100%{transform:translateY(0) rotate(-6deg)} 50%{transform:translateY(-34px) rotate(10deg)} }
+.anim-float-up{animation:float-up 1.9s ease-out forwards}
+.anim-eat-bites{animation:eat-bites 2.3s ease-in forwards}
+.anim-sweep{animation:sweep-broom .85s ease-in-out infinite}
+.anim-dodge{animation:dodge-aside 1.6s ease-in-out}
+.anim-stretch{animation:stretch-wake 1.5s ease}
+.anim-shake-water{animation:shake-water .9s ease-in-out 2}
+.anim-pill-in{animation:pill-in 1.7s ease-in forwards}
+.anim-flash{animation:flash-photo .8s ease-out forwards}
+.anim-confetti{animation:confetti-fall 2.2s ease-in forwards}
+.anim-zzz{animation:zzz-float 2.6s ease-out forwards}
+.anim-float-text{animation:float-text 2.6s ease-out forwards}
+.anim-hatch-crack{animation:hatch-crack .55s ease-in-out 4}
+.anim-toy-bounce{animation:toy-bounce .8s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.01ms !important; animation-iteration-count:1 !important} }
+
+/* ===== 崽崽动作大改：幅度加大、放慢，一眼看得出 ===== */
+@keyframes idle-breathe { 0%,100%{transform:translateY(0) scale(1,1)} 50%{transform:translateY(-4px) scale(1.015,1.03)} }
+@keyframes sleep-breathe { 0%,100%{transform:translateY(0) rotate(-3deg) scale(1,.97)} 50%{transform:translateY(-2px) rotate(-3deg) scale(1.02,1.02)} }
+.anim-idle-breathe{animation:idle-breathe 2.6s ease-in-out infinite;transform-origin:50% 100%}
+.anim-sleep-breathe{animation:sleep-breathe 3.8s ease-in-out infinite;transform-origin:50% 100%}
+
+/* 开心大跳：抛物线 + 落地压扁回弹 */
+@keyframes happy-hop { 0%{transform:translateY(0) scale(1.08,.88)} 30%{transform:translateY(-34px) scale(.94,1.08)} 55%{transform:translateY(0) scale(1.12,.85)} 72%{transform:translateY(-16px) scale(.97,1.04)} 88%{transform:translateY(0) scale(1.05,.94)} 100%{transform:translateY(0) scale(1,1)} }
+.anim-happy-hop{animation:happy-hop .95s ease;transform-origin:50% 100%}
+@keyframes pet-jump-big { 0%{transform:translateY(0) scale(1.06,.9)} 35%{transform:translateY(-38px) scale(.95,1.07)} 62%{transform:translateY(0) scale(1.1,.87)} 80%{transform:translateY(-12px)} 100%{transform:translateY(0) scale(1,1)} }
+.anim-jump{animation:pet-jump-big .85s ease;transform-origin:50% 100%}
+.anim-game-hop{animation:happy-hop .95s ease;transform-origin:50% 100%}
+
+/* 默契六动作：彼此明显不同 */
+@keyframes bond-jump { 0%{transform:translateY(0) scale(1.1,.86)} 16%{transform:translateY(-34px) scale(.93,1.1)} 32%{transform:translateY(0) scale(1.14,.84)} 48%{transform:translateY(-40px) scale(.93,1.1) rotate(-3deg)} 66%{transform:translateY(0) scale(1.14,.84)} 82%{transform:translateY(-14px) scale(.98,1.03)} 100%{transform:translateY(0) scale(1,1)} }
+.anim-bond-jump{animation:bond-jump 1.5s ease;transform-origin:50% 100%}
+@keyframes bond-spin { 0%{transform:rotate(0deg) translateY(0) scale(1)} 25%{transform:rotate(90deg) translateY(-16px) scale(.96)} 50%{transform:rotate(180deg) translateY(-24px) scale(1.02)} 75%{transform:rotate(270deg) translateY(-16px) scale(.96)} 100%{transform:rotate(360deg) translateY(0) scale(1)} }
+.anim-spin-once{animation:bond-spin 1.45s ease-in-out;transform-origin:50% 55%}
+@keyframes bond-wave { 0%,100%{transform:rotate(0deg) translateX(0)} 14%{transform:rotate(-15deg) translateX(-9px)} 30%{transform:rotate(14deg) translateX(9px)} 46%{transform:rotate(-15deg) translateX(-9px)} 62%{transform:rotate(14deg) translateX(9px)} 78%{transform:rotate(-11deg) translateX(-6px)} 90%{transform:rotate(7deg) translateX(4px)} }
+.anim-bond-wave{animation:bond-wave 1.5s ease-in-out;transform-origin:50% 100%}
+.anim-wave-arm{animation:bond-wave 1.5s ease-in-out;transform-origin:50% 100%}
+@keyframes bond-wink { 0%,100%{transform:translateY(0) scale(1,1)} 12%{transform:translateY(5px) scale(1.05,.93)} 24%{transform:translateY(0) scale(1,1)} 42%{transform:translateY(5px) scale(1.05,.93)} 54%{transform:translateY(0) scale(1,1)} 72%{transform:translateY(5px) scale(1.05,.93)} 86%{transform:translateY(-3px) scale(.99,1.02)} }
+.anim-bond-wink{animation:bond-wink 1.5s ease-in-out;transform-origin:50% 100%}
+.anim-wink-pop{animation:bond-wink 1.5s ease-in-out;transform-origin:50% 100%}
+@keyframes bond-laugh { 0%{transform:translateY(0) rotate(0deg) scale(1.07,.9)} 18%{transform:translateY(-30px) rotate(-6deg) scale(.95,1.07)} 36%{transform:translateY(0) rotate(4deg) scale(1.1,.88)} 54%{transform:translateY(-26px) rotate(6deg) scale(.95,1.07)} 72%{transform:translateY(0) rotate(-3deg) scale(1.08,.92)} 86%{transform:translateY(-10px) rotate(2deg)} 100%{transform:translateY(0) rotate(0deg) scale(1,1)} }
+.anim-bond-laugh{animation:bond-laugh 1.5s ease;transform-origin:50% 100%}
+.anim-laugh-bounce{animation:bond-laugh 1.5s ease;transform-origin:50% 100%}
+@keyframes bond-clap { 0%,100%{transform:translateY(0) scale(1,1)} 9%{transform:translateY(-9px) scale(1.09,.94)} 18%{transform:translateY(0) scale(.95,1.05)} 27%{transform:translateY(-9px) scale(1.09,.94)} 36%{transform:translateY(0) scale(.95,1.05)} 45%{transform:translateY(-9px) scale(1.09,.94)} 54%{transform:translateY(0) scale(.95,1.05)} 63%{transform:translateY(-9px) scale(1.09,.94)} 72%{transform:translateY(0) scale(.95,1.05)} 81%{transform:translateY(-7px) scale(1.06,.96)} 90%{transform:translateY(0) scale(.97,1.03)} }
+.anim-bond-clap{animation:bond-clap 1.45s ease-in-out;transform-origin:50% 100%}
+.anim-clap-pulse{animation:bond-clap 1.45s ease-in-out;transform-origin:50% 100%}
+
+/* 眼皮叠加：眨眼 / 开心闭眼 / 连眨三次 */
+@keyframes eyelid-triple { 0%{opacity:0} 8%{opacity:1} 22%{opacity:1} 30%{opacity:0} 40%{opacity:1} 54%{opacity:1} 62%{opacity:0} 72%{opacity:1} 88%{opacity:1} 100%{opacity:0} }
+.anim-eyelid-triple{animation:eyelid-triple 1.5s ease-in-out forwards}
+@keyframes blush-pulse { 0%,100%{opacity:.55} 50%{opacity:.9} }
+.anim-blush{animation:blush-pulse 1.2s ease-in-out infinite}
+@keyframes clap-symbol { 0%,100%{transform:scale(.7) rotate(-10deg);opacity:.35} 50%{transform:scale(1.25) rotate(10deg);opacity:1} }
+.anim-clap-symbol{animation:clap-symbol .36s ease-in-out infinite}
+@keyframes wave-hand { 0%,100%{transform:rotate(-18deg)} 50%{transform:rotate(22deg)} }
+.anim-wave-hand{animation:wave-hand .38s ease-in-out infinite;transform-origin:50% 90%}
+
+/* 照顾反应加强 */
+@keyframes eat-nod { 0%,100%{transform:translateY(0) rotate(0deg)} 12%{transform:translateY(7px) rotate(-4deg) scale(1.03,.96)} 24%{transform:translateY(-2px) rotate(3deg)} 38%{transform:translateY(7px) rotate(4deg) scale(1.03,.96)} 50%{transform:translateY(-2px) rotate(-3deg)} 64%{transform:translateY(7px) rotate(-4deg) scale(1.03,.96)} 78%{transform:translateY(-2px) rotate(3deg)} 90%{transform:translateY(4px) rotate(0deg)} }
+.anim-eat-nod{animation:eat-nod 2.3s ease-in-out;transform-origin:50% 100%}
+@keyframes chat-nod { 0%,100%{transform:rotate(0deg) translateY(0)} 16%{transform:rotate(-8deg) translateY(3px)} 34%{transform:rotate(7deg) translateY(-3px)} 52%{transform:rotate(-8deg) translateY(3px)} 70%{transform:rotate(7deg) translateY(-3px)} 86%{transform:rotate(-4deg) translateY(1px)} }
+.anim-chat-nod{animation:chat-nod 1.7s ease-in-out;transform-origin:50% 100%}
+@keyframes petting-nuzzle { 0%,100%{transform:rotate(0deg) translateX(0) scale(1,1)} 18%{transform:rotate(-8deg) translateX(-8px) scale(1.04,.95)} 38%{transform:rotate(8deg) translateX(8px) scale(1.04,.95)} 58%{transform:rotate(-8deg) translateX(-8px) scale(1.04,.95)} 78%{transform:rotate(6deg) translateX(6px) scale(1.03,.96)} }
+.anim-petting-nuzzle{animation:petting-nuzzle 1.8s ease-in-out;transform-origin:50% 100%}
+@keyframes shake-water-big { 0%,100%{transform:rotate(0deg) translateX(0)} 10%{transform:rotate(-10deg) translateX(-6px)} 22%{transform:rotate(10deg) translateX(6px)} 34%{transform:rotate(-10deg) translateX(-6px)} 46%{transform:rotate(10deg) translateX(6px)} 58%{transform:rotate(-8deg) translateX(-4px)} 70%{transform:rotate(8deg) translateX(4px)} 84%{transform:rotate(-4deg) translateX(-2px)} }
+.anim-shake-water{animation:shake-water-big 1.7s ease-in-out;transform-origin:50% 100%}
+@keyframes head-tilt-big { 0%,100%{transform:rotate(0deg)} 25%{transform:rotate(-13deg) translateY(3px)} 55%{transform:rotate(11deg) translateY(2px)} 80%{transform:rotate(-6deg)} }
+.anim-head-tilt{animation:head-tilt-big 1.3s ease-in-out;transform-origin:50% 100%}
+@keyframes game-sad-big { 0%,100%{transform:translateY(0) rotate(0deg) scale(1,1)} 30%{transform:translateY(7px) rotate(-6deg) scale(1.05,.93)} 60%{transform:translateY(7px) rotate(6deg) scale(1.05,.93)} }
+.anim-game-sad{animation:game-sad-big .9s ease-in-out;transform-origin:50% 100%}
+@keyframes reach-left-big { 0%{transform:translate(0,0) rotate(0deg)} 40%{transform:translate(-26px,-38px) rotate(-14deg) scale(1.04)} 70%{transform:translate(-12px,-8px) rotate(-6deg)} 100%{transform:translate(0,0) rotate(0deg)} }
+@keyframes reach-right-big { 0%{transform:translate(0,0) rotate(0deg)} 40%{transform:translate(26px,-38px) rotate(14deg) scale(1.04)} 70%{transform:translate(12px,-8px) rotate(6deg)} 100%{transform:translate(0,0) rotate(0deg)} }
+.anim-reach-left{animation:reach-left-big .7s ease;transform-origin:50% 100%}
+.anim-reach-right{animation:reach-right-big .7s ease;transform-origin:50% 100%}
