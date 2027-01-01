@@ -1,0 +1,31 @@
+name: Sync new version
+on:
+  push:
+    paths: ["tamagotchi-pages.zip", "tamagotchi-sanrio-source.zip"]
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Publish pages and update source
+        run: |
+          unzip -o tamagotchi-pages.zip -d /tmp/site
+          unzip -o tamagotchi-sanrio-source.zip -d /tmp/src
+          git config user.name "kaka18game"
+          git config user.email "kaka18game@users.noreply.github.com"
+          git checkout --orphan gh-pages-new
+          git rm -rf . >/dev/null 2>&1 || true
+          cp -a /tmp/site/. .
+          git add -A
+          git commit -m "Deploy GitHub Pages site"
+          git push -f origin gh-pages-new:gh-pages
+          git checkout main
+          rsync -a --delete --exclude .git --exclude .github --exclude tamagotchi-pages.zip --exclude tamagotchi-sanrio-source.zip /tmp/src/tamagotchi-sanrio/ .
+          rm tamagotchi-pages.zip tamagotchi-sanrio-source.zip .github/workflows/sync.yml
+          git add -A
+          git commit -m "Update source: input tap guard" || echo "no source changes"
+          git push origin main
