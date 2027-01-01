@@ -13,3 +13,4 @@ app.db-wal
 !.env.example
 .DS_Store
 .tsbuildinfo*
+pages/dist/

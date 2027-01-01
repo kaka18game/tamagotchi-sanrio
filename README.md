@@ -36,6 +36,8 @@ tamagotchi-sanrio/
 │   └── src/
 │       ├── actions.ts      # 存档读写 actions（getState / saveState）
 │       └── schema.ts       # 数据库表结构（game_state）
+├── pages/
+│   └── build-pages.mjs     # GitHub Pages 静态版打包脚本
 ├── drizzle/                # 数据库迁移 SQL
 ├── icon.webp               # 空间图标
 ├── package.json
@@ -63,11 +65,23 @@ bun run build       # 构建服务端 actions 与客户端页面
 
 本包不包含任何游戏存档数据（无数据库文件），首次运行是全新开局。
 
+## GitHub Pages 静态版（朋友链接）
+
+```bash
+bun pages/build-pages.mjs   # 产物输出到 pages/dist
+```
+
+静态版与空间版共用同一份 `client/` 源码、同一套玩法，打包时用插件把存档
+接口替换为浏览器 localStorage（键 `tamagotchi-sanrio-save-v1`），每位玩家
+在自己手机浏览器里存自己的档，刷新不丢，首次打开是孵蛋开局；资源全部
+相对路径，可直接托管在 GitHub Pages 的子路径下。把 `pages/dist` 的内容
+（`index.html`、`.nojekyll`、`assets/`）发布到 `gh-pages` 分支即可。
+
 ## 素材与版权说明
 
 - 角色与物品图片为三丽鸥（Sanrio）与拓麻歌子（Tamagotchi）官方素材，
   来源于 Tamagotchi Wiki 的公开立绘及个人提供的图鉴图片裁切处理。
 - 这些素材的版权归 Sanrio、Bandai 等权利方所有，**仅供个人学习与自用**，
   不得商用、不得公开再分发。
-- 因此本仓库**必须保持私有（private）**，不要改为公开，也不要把素材单独传播。
+- 仅供个人与朋友间分享游玩，不要把素材单独传播或用于商业用途。
 - 代码部分为个人项目代码，同样仅供个人学习使用。

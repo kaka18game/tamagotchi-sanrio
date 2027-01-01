@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { SafeAreaTopScrim } from "@hatch/space-sdk/client";
 import { api } from "./api";
@@ -260,6 +261,108 @@ const REACTION_SFX: Record<ReactionKind, SfxKind> = {
   greet: "greet", celebrate: "celebrate", hatch: "hatch",
 };
 const card = "rounded-[24px] border border-[var(--border)] bg-white p-3.5 shadow-[0_2px_10px_rgba(242,82,139,.07)]";
+/** 防误触点按守卫：记录按下位置，移动超过 12px 就不算点按。
+ *  在弹窗里上下滑动时手指划过输入框占位按钮，不会把它点开弹键盘；
+ *  真正轻点（几乎不动）才触发。键盘 Enter/空格激活没有 pointer 记录，照常通过。 */
+function useTapGuard() {
+  const tap = useRef({ x: 0, y: 0, max: 0, down: false });
+  return {
+    onPointerDown: (e: ReactPointerEvent) => { tap.current = { x: e.clientX, y: e.clientY, max: 0, down: true }; },
+    onPointerMove: (e: ReactPointerEvent) => {
+      if (!tap.current.down) return;
+      tap.current.max = Math.max(tap.current.max, Math.hypot(e.clientX - tap.current.x, e.clientY - tap.current.y));
+    },
+    onPointerCancel: () => { tap.current.max = 999; tap.current.down = false; },
+    onPointerUp: () => { tap.current.down = false; },
+    /** click 时调用：是轻点返回 true；滑动误触返回 false。调用后重置。 */
+    isTap: () => { const ok = tap.current.max <= 12; tap.current.max = 0; return ok; },
+  };
+}
+
+/** 滚动时自动失焦收键盘：手指拖动超过 14px / 鼠标拖动 / 滚轮滚动时，
+ *  若有文字输入框正聚焦就让它失焦。只认真实手势，键盘弹出时浏览器
+ *  自动把输入框滚进视野、搜索过滤导致内容变矮的 scrollTop 钳制都不误伤。 */
+function useScrollBlurInput() {
+  useEffect(() => {
+    let start: { x: number; y: number } | null = null;
+    const blurTextInput = () => {
+      const el = document.activeElement;
+      if (el instanceof HTMLInputElement && el.type !== "range" && el.type !== "checkbox" && el.type !== "radio") el.blur();
+      else if (el instanceof HTMLTextAreaElement) el.blur();
+    };
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      start = t ? { x: t.clientX, y: t.clientY } : null;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!start || !t) return;
+      if (Math.hypot(t.clientX - start.x, t.clientY - start.y) > 14) { blurTextInput(); start = null; }
+    };
+    const onPointerDown = (e: PointerEvent) => { start = { x: e.clientX, y: e.clientY }; };
+    const onPointerMove = (e: PointerEvent) => {
+      if (!start || e.buttons === 0) return;
+      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 14) { blurTextInput(); start = null; }
+    };
+    const onEnd = () => { start = null; };
+    document.addEventListener("touchstart", onTouchStart, { capture: true, passive: true });
+    document.addEventListener("touchmove", onTouchMove, { capture: true, passive: true });
+    document.addEventListener("touchend", onEnd, { capture: true, passive: true });
+    document.addEventListener("touchcancel", onEnd, { capture: true, passive: true });
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("pointermove", onPointerMove, true);
+    document.addEventListener("pointerup", onEnd, true);
+    document.addEventListener("pointercancel", onEnd, true);
+    document.addEventListener("wheel", blurTextInput, { capture: true, passive: true });
+    return () => {
+      document.removeEventListener("touchstart", onTouchStart, true);
+      document.removeEventListener("touchmove", onTouchMove, true);
+      document.removeEventListener("touchend", onEnd, true);
+      document.removeEventListener("touchcancel", onEnd, true);
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("pointermove", onPointerMove, true);
+      document.removeEventListener("pointerup", onEnd, true);
+      document.removeEventListener("pointercancel", onEnd, true);
+      document.removeEventListener("wheel", blurTextInput, true);
+    };
+  }, []);
+}
+
+/** 点开才输入的输入框：默认是不可编辑的占位按钮，滑动划过不聚焦、不弹键盘；
+ *  明确轻点一下才变输入框并聚焦弹键盘，失焦后收回成按钮（已填内容保留显示）。 */
+function TapInput({ value, onChange, ariaLabel, placeholder, maxLength, className }: {
+  value: string; onChange: (s: string) => void;
+  ariaLabel: string; placeholder: string; maxLength?: number; className: string;
+}) {
+  const [editing, setEditing] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const guard = useTapGuard();
+  if (!editing) {
+    return (
+      <button type="button" aria-label={ariaLabel}
+        onPointerDown={guard.onPointerDown} onPointerMove={guard.onPointerMove}
+        onPointerCancel={guard.onPointerCancel} onPointerUp={guard.onPointerUp}
+        onClick={() => {
+          if (!guard.isTap()) return;
+          // flushSync 在点按手势内同步渲染出输入框再聚焦，手机键盘才会跟着弹出来
+          flushSync(() => setEditing(true));
+          const el = inputRef.current;
+          if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch { /* 忽略 */ } }
+        }}
+        className={`${className} truncate text-left ${value ? "" : "text-[var(--dim)]"}`}>
+        {value || placeholder}
+      </button>
+    );
+  }
+  return (
+    <input ref={inputRef} aria-label={ariaLabel} value={value} maxLength={maxLength}
+      onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
+      autoComplete="off" enterKeyHint="done"
+      onBlur={() => setEditing(false)}
+      onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+      className={className} />
+  );
+}
 /** 游戏内文字统一朴素化：深色字 + 白底小标签，一行 HUD，不用花哨表情包围宝宝。
  *  方屏只有约 290–320px 宽，手机字体放大后文字还会变宽：HUD 标签可收缩截断，
  *  领取按钮 shrink-0 永远完整露出，绝不被挤出屏外。 */
@@ -502,6 +605,8 @@ export function App() {
 
   useEffect(() => { audioEngine.setPrefs(audioPrefs); }, [audioPrefs]);
   useEffect(() => { audioEngine.setTrack(effectiveTrack); }, [effectiveTrack]);
+
+  useScrollBlurInput();
 
   // 手机浏览器需首次点按才出声：任意点按解锁音频，按钮另有轻点声
   useEffect(() => {
@@ -1230,7 +1335,7 @@ function CarePanel({ g, pet, mutate, gain, setScene, setBubble, setTab, diary }:
         <div className={card}>
           <h3 className="font-black">💬 聊天</h3>
           <div className="mt-2 flex gap-2">
-            <input aria-label="想说的话" value={chat} onChange={(e) => setChat(e.target.value)} maxLength={40}
+            <TapInput ariaLabel="想说的话" value={chat} onChange={setChat} maxLength={40}
               placeholder="跟它说点什么…" className="min-w-0 flex-1 rounded-full border border-pink-200 bg-pink-50 px-4 text-sm outline-none" />
             <button type="button" className="rounded-full bg-[var(--accent)] px-4 font-black text-white"
               onClick={() => {
@@ -1257,8 +1362,8 @@ function HatchForm({ hatchName, setHatchName, hatchGender, setHatchGender, hatch
   return (
     <div className="mt-3">
       <div className="flex gap-2">
-        <input aria-label="宠物名字" value={hatchName} onChange={(e) => setHatchName(e.target.value)} maxLength={8}
-          placeholder="给它取个名字（可不填）" className="min-w-0 flex-1 rounded-full border border-pink-200 bg-pink-50 px-4 text-sm outline-none" />
+        <TapInput ariaLabel="宠物名字" value={hatchName} onChange={setHatchName} maxLength={8}
+          placeholder="给它取个名字（可不填）" className="min-w-0 flex-1 rounded-full border border-pink-200 bg-pink-50 px-3 text-[13px] outline-none" />
         <button type="button" onClick={hatch} className="shrink-0 rounded-full bg-[var(--accent)] px-5 py-2 font-black text-white shadow">{buttonLabel}</button>
       </div>
       <div className="mt-2.5 flex justify-center gap-1.5" role="group" aria-label="选择性别">
@@ -1562,6 +1667,11 @@ const DEX_FILTERS = [
 ];
 function DexPanel({ g, pet, collected, progress }: { g: Game; pet: Pet; collected: number; progress: number }) {
   const [query, setQuery] = useState("");
+  // 搜索框默认收起成小按钮，滑动划过不聚焦弹键盘；点开才展开输入，收起时清空
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchArmed, setSearchArmed] = useState(false);
+  const searchRef = useRef<HTMLInputElement | null>(null);
+  const searchGuard = useTapGuard();
   const [filter, setFilter] = useState("all");
   const [detail, setDetail] = useState<(typeof DEX_ENTRIES)[number] | null>(null);
   const total = DEX_ENTRIES.length;
@@ -1586,9 +1696,49 @@ function DexPanel({ g, pet, collected, progress }: { g: Game; pet: Pet; collecte
           <div className="h-full rounded-full bg-[var(--accent)] transition-all" style={{ width: `${progress}%` }} />
         </div>
       </div>
-      <input aria-label="搜索图鉴" value={query} onChange={(e) => setQuery(e.target.value)}
-        placeholder="🔍 搜名字"
-        className="w-full rounded-full border border-[var(--border)] bg-white px-4 py-2.5 text-[15px] shadow-sm outline-none" />
+      {!searchOpen ? (
+        <div className="flex items-center gap-2">
+          <button type="button" aria-label="搜索图鉴"
+            onPointerDown={searchGuard.onPointerDown} onPointerMove={searchGuard.onPointerMove}
+            onPointerCancel={searchGuard.onPointerCancel} onPointerUp={searchGuard.onPointerUp}
+            onClick={() => {
+              if (!searchGuard.isTap()) return;
+              flushSync(() => { setSearchOpen(true); setSearchArmed(true); });
+              searchRef.current?.focus();
+            }}
+            className="rounded-full border border-[var(--border)] bg-white px-4 py-2 text-sm font-black shadow-sm active:scale-95 transition">
+            🔍 {query ? `搜「${query}」` : "搜名字"}
+          </button>
+          {query && (
+            <button type="button" aria-label="清空搜索" onClick={() => setQuery("")}
+              className="rounded-full border border-[var(--border)] bg-white px-3.5 py-2 text-sm font-black shadow-sm active:scale-95 transition">
+              ✕ 清空
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="flex items-center gap-2">
+          <input ref={searchRef} aria-label="搜索图鉴" value={query} onChange={(e) => setQuery(e.target.value)}
+            placeholder="🔍 搜名字" autoComplete="off" enterKeyHint="search" readOnly={!searchArmed}
+            onBlur={() => setSearchArmed(false)}
+            onPointerDown={searchGuard.onPointerDown} onPointerMove={searchGuard.onPointerMove}
+            onPointerCancel={searchGuard.onPointerCancel} onPointerUp={searchGuard.onPointerUp}
+            onClick={() => {
+              // 失焦后输入框变只读，滑动划过不弹键盘；明确轻点才重新可编辑并聚焦
+              if (searchArmed || !searchGuard.isTap()) return;
+              const el = searchRef.current;
+              if (el) { el.blur(); el.readOnly = false; el.focus(); }
+              setSearchArmed(true);
+            }}
+            onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+            className="min-w-0 flex-1 rounded-full border border-[var(--border)] bg-white px-4 py-2.5 text-[15px] shadow-sm outline-none" />
+          <button type="button" aria-label="收起搜索并清空"
+            onClick={() => { setQuery(""); setSearchOpen(false); setSearchArmed(false); }}
+            className="shrink-0 rounded-full border border-[var(--border)] bg-white px-3.5 py-2.5 text-sm font-black shadow-sm active:scale-95 transition">
+            ✕ 收起
+          </button>
+        </div>
+      )}
       <div className="flex flex-wrap gap-1.5">
         {DEX_FILTERS.map((f) => (
           <button key={f.id} type="button" onClick={() => setFilter(f.id)} aria-pressed={filter === f.id}
@@ -1820,7 +1970,7 @@ function ParkPanel({ g, pet, friend, setFriend, setScene, setBubble, mutate, gai
             {pet.stage === 3 && !pet.marriedTo && (
               <div className="mt-3 rounded-[20px] border border-[var(--border)] bg-pink-50/60 p-3 text-center">
                 <p className="text-sm font-black">{affinity >= 80 ? "可以结婚啦 💍" : `好感80可结婚（现在${affinity}）`}</p>
-                <input aria-label="宝宝名字" value={hatchName} onChange={(e) => setHatchName(e.target.value)} maxLength={8}
+                <TapInput ariaLabel="宝宝名字" value={hatchName} onChange={setHatchName} maxLength={8}
                   placeholder="宝宝名字（可不填）" className="mt-2 w-full rounded-full border border-pink-200 bg-white px-4 py-2 text-sm outline-none" />
                 <div className="mt-2 flex justify-center gap-1.5" role="group" aria-label="选择宝宝性别">
                   {([["M", "♂ 男孩"], ["F", "♀ 女孩"], ["random", "🎲 随机"]] as [GenderChoice, string][]).map(([id, label]) => (
@@ -2666,7 +2816,7 @@ function MinePanel({ g, pet, setG, hatchName, setHatchName, hatch, diary, setNot
                 </div>
                 {renamingId === p.id ? (
                   <div className="mt-3 flex gap-1.5">
-                    <input aria-label={`给${formById(p.formId).cn}改名`} value={renameText} onChange={(e) => setRenameText(e.target.value)} maxLength={8}
+                    <TapInput ariaLabel={`给${formById(p.formId).cn}改名`} value={renameText} onChange={setRenameText} maxLength={8}
                       placeholder="新名字" className="min-w-0 flex-1 rounded-full border border-pink-200 bg-white px-3.5 text-sm outline-none" />
                     <button type="button" className="rounded-full bg-[var(--accent)] px-4 py-1.5 text-sm font-black text-white"
                       onClick={() => {
